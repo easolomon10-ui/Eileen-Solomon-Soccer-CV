@@ -58,14 +58,42 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     });
 
+    // GA4 custom events. Enhanced measurement does not treat mailto: or tel: as
+    // outbound clicks, so every contact action on this page is invisible to
+    // Analytics unless it is sent explicitly.
+    function track(name, params) {
+        if (typeof gtag === 'function') {
+            gtag('event', name, params || {});
+        }
+    }
+
     // Download CV: print the live page through a print stylesheet, so the PDF is
     // generated from whatever is on the page right now rather than a stale export.
     const downloadBtn = document.getElementById('download-cv');
     if (downloadBtn) {
         downloadBtn.addEventListener('click', function() {
+            track('cv_download', { method: 'print_dialog' });
             window.print();
         });
     }
+
+    // Distinguish a direct approach from one routed through the agent, since the
+    // two mean different things when deciding whether to follow up.
+    const AGENT_EMAIL = 'claurendifcm@gmail.com';
+    document.querySelectorAll('a[href^="mailto:"]').forEach(link => {
+        link.addEventListener('click', function() {
+            const address = this.getAttribute('href').replace('mailto:', '');
+            track('contact_email', {
+                recipient: address === AGENT_EMAIL ? 'agent' : 'player'
+            });
+        });
+    });
+
+    document.querySelectorAll('a[href^="tel:"]').forEach(link => {
+        link.addEventListener('click', function() {
+            track('contact_phone', { method: 'tel_link' });
+        });
+    });
 
     // Animate stats on scroll
     const statNumbers = document.querySelectorAll('.stat-number');

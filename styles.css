@@ -784,6 +784,14 @@ img {
     color: var(--text-light);
 }
 
+/* Small qualifier under a contact line, e.g. WhatsApp availability */
+.contact-item .contact-note {
+    font-size: 0.82rem;
+    color: var(--text-light);
+    opacity: 0.85;
+    margin-top: 2px;
+}
+
 .social-links {
     text-align: center;
     padding: 30px;
@@ -1135,6 +1143,14 @@ img {
     .highlight-card,
     .contact-item,
     .career-category { break-inside: avoid; page-break-inside: avoid; }
+
+    /* Career History is taller than any remaining page space, so Chromium drops
+       the break-after:avoid on its title and strands it. Start the section on a
+       fresh page instead, which is where the break lands anyway. */
+    .career {
+        break-before: page;
+        page-break-before: always;
+    }
 
     .about-content { display: block; }
 
